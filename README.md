@@ -10,8 +10,8 @@ StoryPilot transforme un brief métier en user stories structurées avec critèr
 
 ## Ingénierie
 
-- **Tests.** 6644 lignes de test pour 7981 de production (ratio 0,83). 26 suites Vitest (418 cas) couvrant les 6 routes serverless, 1 module API partagé, 5 écrans et la logique métier. Chaque fichier `api/` a son test.
-- **End-to-end.** 4 parcours Playwright : génération complète, sauvegarde en historique, erreur API, navigation entre écrans. Ne couvre pas l'upload de documents, le RAG ni l'export CSV.
+- **Tests.** 496 tests unitaires et de composants (29 fichiers Vitest) couvrant les 5 routes serverless, les 3 modules API partagés, les 5 écrans et la logique métier. Chaque fichier `api/` a son test.
+- **End-to-end.** 8 tests Playwright répartis en 2 fichiers : génération de user stories (génération complète, sauvegarde en historique, erreur API, traversée de la Sidebar) et navigation (bouton retour du navigateur, pile d'historique, retour depuis le détail). Ne couvre pas l'upload de documents, le RAG ni l'export CSV.
 - **CI.** 3 jobs par PR : Vitest, Playwright Chromium, revue automatique Claude (déclenchée seulement si les 2 premiers passent).
 - **Versions verrouillées.** Node 24, npm 11, `engine-strict=true`. Corrige un incident où un écart npm local/CI cassait `npm ci` sans signal côté développeur.
 - **Sécurité.** Clé API serveur uniquement. Erreurs client génériques (SEC-001). CORS par allowlist (`api/_cors.js`). `contextChunks` validé avant interpolation prompt (type, taille, plafonds calés sur la distribution réelle des chunks indexés). Écritures 403 en mode démo.
@@ -97,16 +97,22 @@ src/
 │   ├── Forge.jsx                     # Brief + base de connaissances + streaming
 │   ├── Results.jsx                   # Stories structurées + Gherkin + export CSV/Trello
 │   ├── Library.jsx                   # Historique des générations (localStorage)
-│   └── Settings.jsx                  # Apparence (thème), données locales, à propos
+│   ├── Settings.jsx                  # Apparence (thème), données locales, à propos
+│   ├── Confidentialite.jsx           # Politique de confidentialité
+│   └── MentionsLegales.jsx           # Mentions légales
 ├── logic/                            # Logique métier pure, sans dépendance React — testée en Vitest sans rendu
 │   ├── storyParser.js                # Parsing du texte brut Claude → stories structurées
 │   ├── csvExport.js                  # Génération du CSV compatible import Jira
 │   ├── dashboardStats.js             # Calcul des stats Dashboard depuis l'historique
 │   ├── themeStorage.js               # Persistance du thème choisi (localStorage)
-│   └── initialScreen.js              # Écran de démarrage selon l'historique existant
+│   ├── initialScreen.js              # Écran de démarrage selon l'historique existant
+│   ├── storyFormatter.js             # Mise en forme des stories pour la copie
+│   ├── storyCount.js                 # Comptage des stories d'une génération
+│   ├── docIcon.js                    # Choix de l'icône selon le type de document
+│   └── platformShortcut.js           # Raccourci clavier selon la plateforme
 ├── utils/
 │   └── libraryStorage.js             # CRUD historique localStorage
-└── test/                             # Suites Vitest (18 fichiers, 273 tests)
+└── test/                             # Suites Vitest (29 fichiers, 496 tests)
 
 api/
 ├── generate-stories.js               # Serverless — proxy Claude API, streaming, rate limiting
@@ -252,7 +258,7 @@ Ce projet est développé avec Claude Code, piloté et relu à chaque étape plu
 
 **Les règles avant le code.** `CLAUDE.md` fixe les règles non négociables du repo (validation serveur, pas de fuite de détail d'erreur au client, CORS restreint par allowlist, timeouts, plafond de tokens) et une discipline de branche stricte (jamais d'édition directe sur `main`). C'est la référence unique, aussi bien pour moi que pour l'agent.
 
-**Une couverture de tests vérifiée, pas déclarée.** 273 tests unitaires/composants (Vitest + Testing Library, 18 fichiers) sur les 5 routes serverless, la logique métier et les 5 écrans, plus 4 parcours end-to-end (Playwright) sur le chemin critique, intégrés à la CI. Ces chiffres sont confirmés par exécution réelle (`npx vitest run`, `npx playwright test`) avant d'être inscrits dans `testing/inventaire-tests.md`, pas recopiés depuis le résumé de l'agent.
+**Une couverture de tests vérifiée, pas déclarée.** Les chiffres de la section Ingénierie (tests unitaires, composants et end-to-end) sont confirmés par exécution réelle (`npx vitest run`, `npx playwright test`) avant d'être inscrits dans `testing/inventaire-tests.md`, pas recopiés depuis le résumé de l'agent.
 
 **Une revue à deux niveaux.** Chaque Pull Request est relue automatiquement par Claude (`claude-pr-review.yml`) selon les règles de `CLAUDE.md`, en plus de ma propre revue avant merge. Cette double revue a permis de détecter et corriger, en cours de développement, une politique CORS trop permissive, une fuite de détails d'erreur serveur sur plusieurs routes, et une vulnérabilité d'injection de formule CSV (OWASP CSV Injection) sur l'export Jira.
 
@@ -276,7 +282,7 @@ Le RAG est ce qui fait la différence : un client alimente l'outil avec ses docs
 
 **Eden Sahilé** — PO technique & AI Product Builder
 
-- 🔗 [LinkedIn](https://www.linkedin.com/in/eden-sahil%C3%A9-99b088112/)
+- 🔗 [LinkedIn](https://www.linkedin.com/in/edensahile/)
 
 ---
 
