@@ -99,15 +99,9 @@ const NavItem = styled.button`
   }
 `;
 
-const SidebarBottom = styled.div`
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: ${theme.spacing.md};
-`;
-
 const NewStoryBtn = styled.button`
   width: 100%;
+  margin-bottom: ${theme.spacing.lg};
   padding: ${theme.spacing.sm} ${theme.spacing.md};
   border-radius: ${theme.radii.lg};
   border: none;
@@ -183,6 +177,13 @@ export default function Sidebar({ activeItem = "dashboard", onNavigate }) {
         <p>Docs métier → stories</p>
       </Logo>
 
+      {activeItem !== "forge" && (
+        <NewStoryBtn onClick={() => onNavigate?.("forge")}>
+          <span className="icon" aria-hidden="true">add</span>
+          Nouveau brief
+        </NewStoryBtn>
+      )}
+
       <Nav>
         {NAV_ITEMS.map((item) => (
           <NavItem
@@ -196,15 +197,6 @@ export default function Sidebar({ activeItem = "dashboard", onNavigate }) {
           </NavItem>
         ))}
       </Nav>
-
-      <SidebarBottom>
-        {activeItem !== "forge" && (
-          <NewStoryBtn onClick={() => onNavigate?.("forge")}>
-            <span className="icon" aria-hidden="true">add</span>
-            Nouveau brief
-          </NewStoryBtn>
-        )}
-      </SidebarBottom>
     </SidebarWrapper>
   );
 }
